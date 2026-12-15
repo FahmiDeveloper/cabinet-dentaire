@@ -1,0 +1,34 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Backend Cabinet Dentaire (Spring Boot)",
+      "request": "launch",
+      "mainClass": "tn.cabinetdentaire.backend.CabinetDentaireApplication",
+      "projectName": "cabinet-dentaire-backend",
+      "cwd": "${workspaceFolder}/backend",
+      "env": {
+        "DB_URL": "jdbc:postgresql://localhost:5432/cabinet_dentaire",
+        "DB_USERNAME": "cabinet",
+        "DB_PASSWORD": "cabinet"
+      }
+    },
+    {
+      "type": "chrome",
+      "name": "Frontend Cabinet Dentaire (Chrome)",
+      "request": "launch",
+      "url": "http://localhost:4200",
+      "webRoot": "${workspaceFolder}/frontend"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Cabinet Dentaire - Backend + Frontend",
+      "configurations": [
+        "Backend Cabinet Dentaire (Spring Boot)",
+        "Frontend Cabinet Dentaire (Chrome)"
+      ]
+    }
+  ]
+}
