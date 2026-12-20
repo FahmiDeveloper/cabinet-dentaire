@@ -1,142 +1,87 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+﻿import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AdminService } from '../core/admin.service';
+import { ApiService } from '../core/api.service';
 import { MembreEquipe, PhotoGalerie } from '../core/models';
 import { errorMessage } from '../core/interceptors';
-import { assetUrl, initials } from '../core/utils';
-
-const emptyMembre = (): MembreEquipe => ({ id: 0, nom: '', role: '', bio: '', photoUrl: '', ordre: 0, visible: true });
-const emptyPhoto = (): PhotoGalerie => ({ id: 0, titre: '', categorie: 'CABINET', imageUrl: '', ordre: 0, visible: true });
 
 @Component({
   selector: 'app-equipe-galerie-admin',
+  standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    <h1>Équipe &amp; galerie</h1>
-    <p class="muted">Gérez les photos du cabinet, des équipements et de l'équipe (page « Le cabinet &amp; l'équipe »).</p>
-    @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
-    @if (success()) { <div class="alert alert-success">{{ success() }}</div> }
+  <div class="admin-top">
+    <div><h1>Équipe & Galerie</h1><p>Gérez les membres de l'équipe et les photos du cabinet.</p></div>
+  </div>
+  <div class="alert alert-ok" *ngIf="msg()">{{ msg() }}</div>
+  <div class="alert alert-err" *ngIf="err()">{{ err() }}</div>
 
-    <div class="grid layout">
-      <section class="card box">
-        <h2>{{ membreForm.id ? 'Modifier un membre' : 'Nouveau membre' }}</h2>
-        <form (ngSubmit)="saveMembre()" #fm="ngForm">
-          <div class="field"><label>Nom *</label><input name="nom" required [(ngModel)]="membreForm.nom" placeholder="Dr … / Assistante …" /></div>
-          <div class="field"><label>Rôle</label><input name="role" [(ngModel)]="membreForm.role" placeholder="Chirurgien-dentiste, Assistante…" /></div>
-          <div class="field"><label>Bio / parcours</label><textarea name="bio" rows="3" [(ngModel)]="membreForm.bio"></textarea></div>
-          <div class="field"><label>Photo</label><input name="photo" [(ngModel)]="membreForm.photoUrl" placeholder="/uploads/… ou URL" /><input type="file" accept="image/*" (change)="onFile($event, 'membre')" />
-            @if (membreForm.photoUrl) { <img class="preview" [src]="assetUrl(membreForm.photoUrl)" alt="" /> }</div>
-          <div class="field"><label>Ordre</label><input type="number" name="ordre" [(ngModel)]="membreForm.ordre" /></div>
-          <label class="check"><input type="checkbox" name="vis" [(ngModel)]="membreForm.visible" /> Visible</label>
-          <div class="btnrow"><button class="btn btn-primary" [disabled]="fm.invalid">Enregistrer</button>
-            @if (membreForm.id) { <button type="button" class="btn btn-light" (click)="membreForm = emptyMembre()">Annuler</button> }</div>
-        </form>
-        <div class="items">
-          @for (m of membres(); track m.id) {
-            <div class="rowline card mini">
-              @if (m.photoUrl) { <img [src]="assetUrl(m.photoUrl)" alt="" /> } @else { <span class="avatar">{{ initials(m.nom) }}</span> }
-              <span class="grow"><strong>{{ m.nom }}</strong><br /><small class="muted">{{ m.role }} @if (!m.visible) { — masqué }</small></span>
-              <button type="button" class="btn btn-light btn-sm" (click)="membreForm = { ...m }">Modifier</button>
-              <button type="button" class="btn btn-danger btn-sm" (click)="removeMembre(m)">✕</button>
-            </div>
-          }
-        </div>
-      </section>
-
-      <section class="card box">
-        <h2>{{ photoForm.id ? 'Modifier une photo' : 'Nouvelle photo' }}</h2>
-        <form (ngSubmit)="savePhoto()" #fp="ngForm">
-          <div class="field"><label>Titre</label><input name="titre" [(ngModel)]="photoForm.titre" /></div>
-          <div class="field"><label>Catégorie</label>
-            <select name="cat" [(ngModel)]="photoForm.categorie">
-              <option value="CABINET">Le cabinet</option><option value="EQUIPE">L'équipe</option><option value="EQUIPEMENT">Équipements</option>
-            </select></div>
-          <div class="field"><label>Image *</label><input name="url" required [(ngModel)]="photoForm.imageUrl" placeholder="/uploads/… ou URL" /><input type="file" accept="image/*" (change)="onFile($event, 'photo')" />
-            @if (photoForm.imageUrl) { <img class="preview" [src]="assetUrl(photoForm.imageUrl)" alt="" /> }</div>
-          <div class="field"><label>Ordre</label><input type="number" name="ordre" [(ngModel)]="photoForm.ordre" /></div>
-          <label class="check"><input type="checkbox" name="vis" [(ngModel)]="photoForm.visible" /> Visible</label>
-          <div class="btnrow"><button class="btn btn-primary" [disabled]="fp.invalid">Enregistrer</button>
-            @if (photoForm.id) { <button type="button" class="btn btn-light" (click)="photoForm = emptyPhoto()">Annuler</button> }</div>
-        </form>
-        <div class="grid thumbs">
-          @for (p of photos(); track p.id) {
-            <figure class="thumb">
-              <img [src]="assetUrl(p.imageUrl)" [alt]="p.titre || ''" />
-              <figcaption>{{ p.titre || p.categorie }} @if (!p.visible) { (masquée) }
-                <span class="minirow">
-                  <button type="button" class="btn btn-light btn-sm" (click)="photoForm = { ...p }">Modifier</button>
-                  <button type="button" class="btn btn-danger btn-sm" (click)="removePhoto(p)">✕</button>
-                </span>
-              </figcaption>
-            </figure>
-          }
-        </div>
-      </section>
+  <div class="panel mb-24">
+    <div class="panel-head"><h2>Membres de l'équipe</h2><button class="btn btn-primary btn-sm" (click)="newMember()">+ Membre</button></div>
+    <div class="panel-body" *ngIf="editingM() as m">
+      <div class="form-grid">
+        <div class="field"><label>Nom *</label><input [(ngModel)]="m.nom" /></div>
+        <div class="field"><label>Rôle</label><input [(ngModel)]="m.role" placeholder="ex: Chirurgien-dentiste" /></div>
+        <div class="field full"><label>Bio</label><textarea [(ngModel)]="m.bio" rows="3"></textarea></div>
+        <div class="field"><label>Photo (URL)</label><input [(ngModel)]="m.photoUrl" /></div>
+        <div class="field"><label>Ordre</label><input type="number" [(ngModel)]="m.ordre" /></div>
+        <div class="field" style="align-self:end"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" [(ngModel)]="m.visible" /> Visible</label></div>
+      </div>
+      <div class="row mt-16"><button class="btn btn-primary btn-sm" (click)="saveMember()">Enregistrer</button><button class="btn btn-light btn-sm" (click)="editingM.set(null)">Annuler</button></div>
     </div>
-  `,
-  styles: [`
-    h1 { margin-top: 0; }
-    .layout { grid-template-columns: 1fr 1fr; align-items: start; margin-top: 18px; }
-    .box { padding: 24px; }
-    .box h2 { margin-top: 0; font-size: 1.3rem; }
-    .preview { width: 100%; max-height: 160px; object-fit: cover; border-radius: 12px; margin-top: 8px; }
-    .check { display: flex; gap: 8px; align-items: center; font-weight: 700; margin: 6px 0 14px; }
-    .check input { width: auto; }
-    .btnrow { display: flex; gap: 10px; }
-    .items { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
-    .rowline { display: flex; gap: 10px; align-items: center; padding: 10px 12px; }
-    .rowline img, .avatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
-    .avatar { background: var(--teal-light); display: grid; place-items: center; font-weight: 800; color: var(--teal-dark); }
-    .grow { flex: 1; }
-    .thumbs { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin-top: 22px; }
-    .thumb { margin: 0; }
-    .thumb img { width: 100%; height: 110px; object-fit: cover; border-radius: 12px; }
-    .thumb figcaption { font-size: .82rem; font-weight: 700; margin-top: 6px; }
-    .minirow { display: flex; gap: 6px; margin-top: 6px; }
-    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
-  `],
+    <div class="table-wrap">
+      <table><thead><tr><th>Ordre</th><th>Nom</th><th>Rôle</th><th>Visible</th><th></th></tr></thead>
+        <tbody>
+          <tr *ngFor="let m of team()">
+            <td>{{ m.ordre }}</td><td><strong>{{ m.nom }}</strong></td><td>{{ m.role }}</td><td>{{ m.visible ? 'Oui' : 'Non' }}</td>
+            <td class="row" style="gap:8px"><button class="btn btn-light btn-sm" (click)="editingM.set({...m})">Modifier</button><button class="btn btn-light btn-sm" style="color:#c94a3a" (click)="removeMember(m)">Supprimer</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h2>Galerie photos</h2><button class="btn btn-primary btn-sm" (click)="newPhoto()">+ Photo</button></div>
+    <div class="panel-body" *ngIf="editingP() as p">
+      <div class="form-grid">
+        <div class="field"><label>Titre</label><input [(ngModel)]="p.titre" /></div>
+        <div class="field"><label>Catégorie</label>
+          <select [(ngModel)]="p.categorie"><option value="CABINET">Cabinet</option><option value="EQUIPE">Équipe</option><option value="EQUIPEMENT">Équipement</option></select>
+        </div>
+        <div class="field full"><label>Image (URL) *</label><input [(ngModel)]="p.imageUrl" placeholder="https://..." /></div>
+        <div class="field"><label>Ordre</label><input type="number" [(ngModel)]="p.ordre" /></div>
+        <div class="field" style="align-self:end"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" [(ngModel)]="p.visible" /> Visible</label></div>
+      </div>
+      <div class="row mt-16"><button class="btn btn-primary btn-sm" (click)="savePhoto()">Enregistrer</button><button class="btn btn-light btn-sm" (click)="editingP.set(null)">Annuler</button></div>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Aperçu</th><th>Titre</th><th>Catégorie</th><th>Visible</th><th></th></tr></thead>
+        <tbody>
+          <tr *ngFor="let p of photos()">
+            <td><img [src]="p.imageUrl" alt="" style="width:72px;height:52px;object-fit:cover;border-radius:8px;background:#eef4f4" /></td>
+            <td><strong>{{ p.titre || '—' }}</strong></td><td>{{ p.categorie }}</td><td>{{ p.visible ? 'Oui' : 'Non' }}</td>
+            <td class="row" style="gap:8px"><button class="btn btn-light btn-sm" (click)="editingP.set({...p})">Modifier</button><button class="btn btn-light btn-sm" style="color:#c94a3a" (click)="removePhoto(p)">Supprimer</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  `
 })
 export class EquipeGalerieAdminPage implements OnInit {
-  private admin = inject(AdminService);
-  membres = signal<MembreEquipe[]>([]);
-  photos = signal<PhotoGalerie[]>([]);
-  error = signal('');
-  success = signal('');
-  membreForm: MembreEquipe = emptyMembre();
-  photoForm: PhotoGalerie = emptyPhoto();
-  emptyMembre = emptyMembre;
-  emptyPhoto = emptyPhoto;
-  assetUrl = assetUrl;
-  initials = initials;
-
-  ngOnInit(): void { this.load(); }
-  load(): void {
-    this.admin.allEquipe().subscribe({ next: (l) => this.membres.set(l), error: (e) => this.error.set(errorMessage(e)) });
-    this.admin.allPhotos().subscribe({ next: (l) => this.photos.set(l), error: (e) => this.error.set(errorMessage(e)) });
-  }
-  onFile(ev: Event, target: 'membre' | 'photo'): void {
-    const file = (ev.target as HTMLInputElement).files?.[0];
-    if (!file) return;
-    this.admin.uploadImage(file).subscribe({
-      next: (url) => { if (target === 'membre') this.membreForm.photoUrl = url; else this.photoForm.imageUrl = url; },
-      error: (e) => this.error.set(errorMessage(e, 'Échec du téléversement.')),
-    });
-  }
-  saveMembre(): void {
-    const req = this.membreForm.id ? this.admin.updateMembre(this.membreForm) : this.admin.createMembre(this.membreForm);
-    req.subscribe({ next: () => { this.success.set('Membre enregistré.'); this.membreForm = emptyMembre(); this.load(); }, error: (e) => this.error.set(errorMessage(e)) });
-  }
-  removeMembre(m: MembreEquipe): void {
-    if (!confirm(`Retirer ${m.nom} de l'équipe ?`)) return;
-    this.admin.deleteMembre(m.id).subscribe({ next: () => this.load() });
-  }
-  savePhoto(): void {
-    const req = this.photoForm.id ? this.admin.updatePhoto(this.photoForm) : this.admin.createPhoto(this.photoForm);
-    req.subscribe({ next: () => { this.success.set('Photo enregistrée.'); this.photoForm = emptyPhoto(); this.load(); }, error: (e) => this.error.set(errorMessage(e)) });
-  }
-  removePhoto(p: PhotoGalerie): void {
-    if (!confirm(`Supprimer cette photo${p.titre ? ' « ' + p.titre + ' »' : ''} ?`)) return;
-    this.admin.deletePhoto(p.id).subscribe({ next: () => this.load() });
-  }
+  api = inject(ApiService);
+  team = signal<MembreEquipe[]>([]); photos = signal<PhotoGalerie[]>([]);
+  editingM = signal<Partial<MembreEquipe> | null>(null);
+  editingP = signal<Partial<PhotoGalerie> | null>(null);
+  msg = signal(''); err = signal('');
+  ngOnInit() { this.load(); }
+  load() { this.api.adminEquipe().subscribe({ next: v => this.team.set(v) }); this.api.adminGalerie().subscribe({ next: v => this.photos.set(v) }); }
+  newMember() { this.editingM.set({ nom:'', role:'', bio:'', photoUrl:'', ordre:0, visible:true }); }
+  saveMember() { const v = this.editingM(); if (!v?.nom) return; this.api.saveMembre(v).subscribe({ next: () => { this.flash('Membre enregistré.'); this.editingM.set(null); this.load(); }, error: e => this.err.set(errorMessage(e)) }); }
+  removeMember(m: MembreEquipe) { if (!confirm('Supprimer ce membre ?')) return; this.api.deleteMembre(m.id).subscribe({ next: () => { this.flash('Membre supprimé.'); this.load(); } }); }
+  newPhoto() { this.editingP.set({ titre:'', categorie:'CABINET', imageUrl:'', ordre:0, visible:true }); }
+  savePhoto() { const v = this.editingP(); if (!v?.imageUrl) return; this.api.savePhoto(v).subscribe({ next: () => { this.flash('Photo enregistrée.'); this.editingP.set(null); this.load(); }, error: e => this.err.set(errorMessage(e)) }); }
+  removePhoto(p: PhotoGalerie) { if (!confirm('Supprimer cette photo ?')) return; this.api.deletePhoto(p.id).subscribe({ next: () => { this.flash('Photo supprimée.'); this.load(); } }); }
+  flash(m: string) { this.msg.set(m); setTimeout(()=>this.msg.set(''),2500); }
 }

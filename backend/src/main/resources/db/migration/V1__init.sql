@@ -1,6 +1,4 @@
--- Cabinet Dentaire - schema initial (PostgreSQL)
--- Applique automatiquement par Flyway au demarrage du backend.
-
+-- V1 schema
 CREATE TABLE app_user (
     id            BIGSERIAL PRIMARY KEY,
     nom           VARCHAR(120) NOT NULL,
@@ -32,39 +30,39 @@ CREATE TABLE cabinet_settings (
 );
 
 CREATE TABLE soin (
-    id               BIGSERIAL PRIMARY KEY,
-    titre            VARCHAR(160) NOT NULL,
-    slug             VARCHAR(180) NOT NULL UNIQUE,
+    id                 BIGSERIAL PRIMARY KEY,
+    titre              VARCHAR(160) NOT NULL,
+    slug               VARCHAR(180) NOT NULL UNIQUE,
     description_courte VARCHAR(500),
-    description      TEXT,
-    indications      TEXT,
-    deroulement      TEXT,
-    image_url        VARCHAR(500),
-    icone            VARCHAR(60),
-    a_la_une         BOOLEAN NOT NULL DEFAULT FALSE,
-    visible          BOOLEAN NOT NULL DEFAULT TRUE,
-    ordre            INTEGER NOT NULL DEFAULT 0,
-    vues             BIGINT  NOT NULL DEFAULT 0,
-    created_at       TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at       TIMESTAMPTZ NOT NULL DEFAULT now()
+    description        TEXT,
+    indications        TEXT,
+    deroulement        TEXT,
+    image_url          VARCHAR(500),
+    icone              VARCHAR(60),
+    a_la_une           BOOLEAN NOT NULL DEFAULT FALSE,
+    visible            BOOLEAN NOT NULL DEFAULT TRUE,
+    ordre              INTEGER NOT NULL DEFAULT 0,
+    vues               BIGINT  NOT NULL DEFAULT 0,
+    created_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at         TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE TABLE demande_rdv (
-    id              BIGSERIAL PRIMARY KEY,
-    nom_patient     VARCHAR(160) NOT NULL,
-    telephone       VARCHAR(40)  NOT NULL,
-    motif           VARCHAR(160),
-    soin_id         BIGINT REFERENCES soin(id) ON DELETE SET NULL,
-    creneau         VARCHAR(20) CHECK (creneau IN ('MATIN', 'APRES_MIDI')),
-    date_souhaitee  DATE,
-    message         TEXT,
-    statut          VARCHAR(20) NOT NULL DEFAULT 'NOUVEAU'
-                    CHECK (statut IN ('NOUVEAU', 'CONFIRME', 'REPORTE', 'TRAITE')),
-    note_interne    TEXT,
-    created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+    id             BIGSERIAL PRIMARY KEY,
+    nom_patient    VARCHAR(160) NOT NULL,
+    telephone      VARCHAR(40)  NOT NULL,
+    motif          VARCHAR(160),
+    soin_id        BIGINT REFERENCES soin(id) ON DELETE SET NULL,
+    creneau        VARCHAR(20) CHECK (creneau IN ('MATIN', 'APRES_MIDI')),
+    date_souhaitee DATE,
+    message        TEXT,
+    statut         VARCHAR(20) NOT NULL DEFAULT 'NOUVEAU'
+                   CHECK (statut IN ('NOUVEAU', 'CONFIRME', 'REPORTE', 'TRAITE')),
+    note_interne   TEXT,
+    created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE INDEX idx_rdv_statut ON demande_rdv(statut);
+CREATE INDEX idx_rdv_statut  ON demande_rdv(statut);
 CREATE INDEX idx_rdv_created ON demande_rdv(created_at DESC);
 
 CREATE TABLE membre_equipe (
@@ -78,13 +76,13 @@ CREATE TABLE membre_equipe (
 );
 
 CREATE TABLE photo_galerie (
-    id        BIGSERIAL PRIMARY KEY,
-    titre     VARCHAR(160),
-    categorie VARCHAR(30) NOT NULL DEFAULT 'CABINET'
-              CHECK (categorie IN ('CABINET', 'EQUIPE', 'EQUIPEMENT')),
-    image_url VARCHAR(500) NOT NULL,
-    ordre     INTEGER NOT NULL DEFAULT 0,
-    visible   BOOLEAN NOT NULL DEFAULT TRUE,
+    id         BIGSERIAL PRIMARY KEY,
+    titre      VARCHAR(160),
+    categorie  VARCHAR(30) NOT NULL DEFAULT 'CABINET'
+               CHECK (categorie IN ('CABINET', 'EQUIPE', 'EQUIPEMENT')),
+    image_url  VARCHAR(500) NOT NULL,
+    ordre      INTEGER NOT NULL DEFAULT 0,
+    visible    BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 

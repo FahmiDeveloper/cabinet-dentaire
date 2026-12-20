@@ -1,74 +1,57 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+﻿import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AdminService } from '../core/admin.service';
+import { ApiService } from '../core/api.service';
 import { Faq } from '../core/models';
 import { errorMessage } from '../core/interceptors';
 
-const empty = (): Faq => ({ id: 0, question: '', reponse: '', ordre: 0, visible: true });
-
 @Component({
   selector: 'app-faq-admin',
+  standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-    <h1>Questions fréquentes (FAQ)</h1>
-    <p class="muted">Questions affichées sur la page FAQ du site public.</p>
-    @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
-    @if (success()) { <div class="alert alert-success">{{ success() }}</div> }
-    <div class="grid layout">
-      <section class="card box">
-        <h2>{{ form.id ? 'Modifier' : 'Nouvelle question' }}</h2>
-        <form (ngSubmit)="save()" #f="ngForm">
-          <div class="field"><label>Question *</label><input name="q" required [(ngModel)]="form.question" /></div>
-          <div class="field"><label>Réponse *</label><textarea name="r" required rows="5" [(ngModel)]="form.reponse"></textarea></div>
-          <div class="field"><label>Ordre</label><input type="number" name="o" [(ngModel)]="form.ordre" /></div>
-          <label class="check"><input type="checkbox" name="v" [(ngModel)]="form.visible" /> Visible</label>
-          <div class="btnrow">
-            <button class="btn btn-primary" [disabled]="f.invalid">Enregistrer</button>
-            @if (form.id) { <button type="button" class="btn btn-light" (click)="form = empty()">Annuler</button> }
-          </div>
-        </form>
-      </section>
-      <section>
-        @for (q of faqs(); track q.id) {
-          <article class="card item" [class.off]="!q.visible">
-            <strong>{{ q.question }}</strong>
-            <p class="muted">{{ q.reponse }}</p>
-            <div class="btnrow">
-              <button type="button" class="btn btn-light btn-sm" (click)="form = { ...q }">Modifier</button>
-              <button type="button" class="btn btn-danger btn-sm" (click)="remove(q)">Supprimer</button>
-            </div>
-          </article>
-        }
-      </section>
+  <div class="admin-top">
+    <div><h1>FAQ / Conseils</h1><p>Gérez les questions fréquentes affichées sur le site.</p></div>
+    <button class="btn btn-primary btn-sm" (click)="newItem()">+ Nouvelle question</button>
+  </div>
+  <div class="alert alert-ok" *ngIf="msg()">{{ msg() }}</div>
+  <div class="alert alert-err" *ngIf="err()">{{ err() }}</div>
+
+  <div class="panel mb-24" *ngIf="editing() as f">
+    <div class="panel-head"><h2>{{ f.id ? 'Modifier' : 'Nouvelle question' }}</h2></div>
+    <div class="panel-body">
+      <div class="form-grid">
+        <div class="field full"><label>Question *</label><input [(ngModel)]="f.question" /></div>
+        <div class="field full"><label>Réponse *</label><textarea [(ngModel)]="f.reponse" rows="4"></textarea></div>
+        <div class="field"><label>Ordre</label><input type="number" [(ngModel)]="f.ordre" /></div>
+        <div class="field" style="align-self:end"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" [(ngModel)]="f.visible" /> Visible</label></div>
+      </div>
+      <div class="row mt-16"><button class="btn btn-primary btn-sm" (click)="save()">Enregistrer</button><button class="btn btn-light btn-sm" (click)="editing.set(null)">Annuler</button></div>
     </div>
-  `,
-  styles: [`
-    h1 { margin-top: 0; }
-    .layout { grid-template-columns: 1fr 1fr; align-items: start; margin-top: 18px; }
-    .box { padding: 24px; } .box h2 { margin-top: 0; }
-    .item { padding: 18px 20px; margin-bottom: 12px; }
-    .off { opacity: .6; }
-    .check { display: flex; gap: 8px; align-items: center; font-weight: 700; margin: 6px 0 14px; }
-    .check input { width: auto; }
-    .btnrow { display: flex; gap: 10px; flex-wrap: wrap; }
-    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
-  `],
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h2>{{ items().length }} question(s)</h2></div>
+    <div class="table-wrap">
+      <table><thead><tr><th>Ordre</th><th>Question</th><th>Visible</th><th></th></tr></thead>
+        <tbody>
+          <tr *ngFor="let f of items()">
+            <td>{{ f.ordre }}</td><td><strong>{{ f.question }}</strong></td><td>{{ f.visible ? 'Oui' : 'Non' }}</td>
+            <td class="row" style="gap:8px"><button class="btn btn-light btn-sm" (click)="editing.set({...f})">Modifier</button><button class="btn btn-light btn-sm" style="color:#c94a3a" (click)="remove(f)">Supprimer</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  `
 })
 export class FaqAdminPage implements OnInit {
-  private admin = inject(AdminService);
-  faqs = signal<Faq[]>([]);
-  error = signal(''); success = signal('');
-  form: Faq = empty();
-  empty = empty;
-  ngOnInit(): void { this.load(); }
-  load(): void { this.admin.allFaq().subscribe({ next: (l) => this.faqs.set(l), error: (e) => this.error.set(errorMessage(e)) }); }
-  save(): void {
-    const req = this.form.id ? this.admin.updateFaq(this.form) : this.admin.createFaq(this.form);
-    req.subscribe({ next: () => { this.success.set('FAQ enregistrée.'); this.form = empty(); this.load(); }, error: (e) => this.error.set(errorMessage(e)) });
-  }
-  remove(q: Faq): void {
-    if (!confirm('Supprimer cette question ?')) return;
-    this.admin.deleteFaq(q.id).subscribe({ next: () => this.load() });
-  }
+  api = inject(ApiService);
+  items = signal<Faq[]>([]); editing = signal<Partial<Faq> | null>(null);
+  msg = signal(''); err = signal('');
+  ngOnInit() { this.load(); }
+  load() { this.api.adminFaq().subscribe({ next: v => this.items.set(v), error: e => this.err.set(errorMessage(e)) }); }
+  newItem() { this.editing.set({ question:'', reponse:'', ordre:0, visible:true }); }
+  save() { const v = this.editing(); if (!v?.question) return; this.api.saveFaq(v).subscribe({ next: () => { this.msg.set('Enregistré.'); this.editing.set(null); this.load(); setTimeout(()=>this.msg.set(''),2500); }, error: e => this.err.set(errorMessage(e)) }); }
+  remove(f: Faq) { if (!confirm('Supprimer cette question ?')) return; this.api.deleteFaq(f.id).subscribe({ next: () => { this.load(); } }); }
 }

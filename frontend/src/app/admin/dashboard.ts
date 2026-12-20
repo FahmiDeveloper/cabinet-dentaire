@@ -1,73 +1,65 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+﻿import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { AdminService } from '../core/admin.service';
+import { ApiService } from '../core/api.service';
 import { Dashboard } from '../core/models';
-import { errorMessage } from '../core/interceptors';
-import { formatDateTime } from '../core/utils';
+import { STATUT_LABELS, STATUT_CLASS } from '../core/models';
 
 @Component({
   selector: 'app-dashboard',
+  standalone: true,
   imports: [CommonModule, RouterLink],
   template: `
-    <h1>Tableau de bord</h1>
-    <p class="muted">Vue d'ensemble des demandes de rendez-vous et des soins les plus consultés.</p>
-    @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
-    @if (loading()) { <p class="muted">Chargement…</p> }
-    @if (data(); as d) {
-      <div class="grid stats">
-        <a routerLink="/admin/rendez-vous" [queryParams]="{ statut: 'NOUVEAU' }" class="card stat warn"><span class="n">{{ d.nouvelles }}</span><span>Nouvelles demandes</span></a>
-        <div class="card stat ok"><span class="n">{{ d.confirmees }}</span><span>Rendez-vous confirmés</span></div>
-        <div class="card stat"><span class="n">{{ d.reportees }}</span><span>Reportés</span></div>
-        <div class="card stat"><span class="n">{{ d.traitees }}</span><span>Traités</span></div>
-        <div class="card stat"><span class="n">{{ d.total }}</span><span>Total des demandes</span></div>
-      </div>
+  <div class="admin-top">
+    <div>
+      <h1>Tableau de bord</h1>
+      <p>Vue d'ensemble de l'activité du cabinet.</p>
+    </div>
+    <a routerLink="/admin/rendez-vous" class="btn btn-primary btn-sm">Voir les demandes</a>
+  </div>
 
-      <div class="grid two">
-        <section class="card box">
-          <h2>Soins les plus consultés</h2>
-          @for (s of d.soinsPlusConsultes; track s.id) {
-            <div class="rowline"><span>{{ s.titre }}</span><strong>{{ s.vues }} vue(s)</strong></div>
-          } @empty { <p class="muted">Aucun soin pour le moment.</p> }
-        </section>
-        <section class="card box">
-          <h2>Dernières demandes</h2>
-          @for (r of d.dernieresDemandes; track r.id) {
-            <div class="rowline">
-              <span><strong>{{ r.nomPatient }}</strong> — {{ r.motif || 'Motif non précisé' }}<br /><small class="muted">{{ formatDateTime(r.createdAt) }}</small></span>
-              <span class="badge">{{ r.statut }}</span>
-            </div>
-          } @empty { <p class="muted">Aucune demande pour le moment.</p> }
-          <p><a routerLink="/admin/rendez-vous">Voir toutes les demandes →</a></p>
-        </section>
+  <div class="stat-cards" *ngIf="d() as x">
+    <div class="stat-card"><div class="stat-label">Nouvelles demandes</div><div class="stat-value coral">{{ x.nouvelles }}</div></div>
+    <div class="stat-card"><div class="stat-label">Confirmées</div><div class="stat-value teal">{{ x.confirmees }}</div></div>
+    <div class="stat-card"><div class="stat-label">Reportées</div><div class="stat-value gold">{{ x.reportees }}</div></div>
+    <div class="stat-card"><div class="stat-label">Total demandes</div><div class="stat-value">{{ x.total }}</div></div>
+  </div>
+
+  <div class="grid grid-2" style="align-items:start">
+    <div class="panel">
+      <div class="panel-head"><h2>Dernières demandes</h2><a routerLink="/admin/rendez-vous" class="card-link">Tout voir →</a></div>
+      <div class="table-wrap" *ngIf="d()?.dernieresDemandes?.length; else emptyRdv">
+        <table>
+          <thead><tr><th>Patient</th><th>Motif</th><th>Statut</th></tr></thead>
+          <tbody>
+            <tr *ngFor="let r of d()?.dernieresDemandes">
+              <td><strong>{{ r.nomPatient }}</strong><div class="muted" style="font-size:.8rem">{{ r.telephone }}</div></td>
+              <td>{{ r.motif || r.soinTitre || '—' }}</td>
+              <td><span class="badge" [ngClass]="klass(r.statut)">{{ label(r.statut) }}</span></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
-    }
-  `,
-  styles: [`
-    h1 { margin-top: 0; }
-    .stats { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin: 22px 0; }
-    .stat { padding: 20px; display: flex; flex-direction: column; gap: 4px; color: var(--ink); }
-    a.stat:hover { text-decoration: none; }
-    .stat .n { font-size: 2rem; font-weight: 800; color: var(--teal-dark); }
-    .stat.warn { border-top: 5px solid #b7791f; }
-    .stat.ok { border-top: 5px solid #1e8a4c; }
-    .two { grid-template-columns: 1fr 1fr; }
-    .box { padding: 22px; }
-    .box h2 { font-size: 1.25rem; margin-top: 0; }
-    .rowline { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); align-items: center; }
-    @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
-  `],
+      <ng-template #emptyRdv><div class="empty"><p>Aucune demande pour le moment.</p></div></ng-template>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Soins les plus consultés</h2><a routerLink="/admin/soins" class="card-link">Gérer →</a></div>
+      <div class="panel-body" *ngIf="d()?.soinsPlusConsultes?.length; else emptySoins">
+        <div *ngFor="let s of d()?.soinsPlusConsultes; let i = index" style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line-light)">
+          <div style="display:flex;gap:12px;align-items:center"><span style="width:28px;height:28px;border-radius:8px;background:var(--teal-soft);color:var(--teal-dark);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem">{{ i+1 }}</span><strong>{{ s.titre }}</strong></div>
+          <span class="muted">{{ s.vues }} vues</span>
+        </div>
+      </div>
+      <ng-template #emptySoins><div class="empty"><p>Aucune donnée.</p></div></ng-template>
+    </div>
+  </div>
+  `
 })
 export class DashboardPage implements OnInit {
-  private admin = inject(AdminService);
-  data = signal<Dashboard | null>(null);
-  loading = signal(true);
-  error = signal('');
-  formatDateTime = formatDateTime;
-  ngOnInit(): void {
-    this.admin.dashboard().subscribe({
-      next: (d) => { this.data.set(d); this.loading.set(false); },
-      error: (e) => { this.error.set(errorMessage(e)); this.loading.set(false); },
-    });
-  }
+  api = inject(ApiService);
+  d = signal<Dashboard | null>(null);
+  ngOnInit() { this.api.dashboard().subscribe({ next: v => this.d.set(v), error: () => {} }); }
+  label(s: any) { return (STATUT_LABELS as any)[s] || s; }
+  klass(s: any) { return (STATUT_CLASS as any)[s] || ''; }
 }

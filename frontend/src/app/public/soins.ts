@@ -1,45 +1,51 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+﻿import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../core/api.service';
-import { Soin } from '../core/models';
-import { SoinCard } from '../shared/soin-card';
 import { SeoService } from '../core/seo.service';
+import { Soin } from '../core/models';
+import { SoinCardComponent } from '../shared/soin-card';
 
 @Component({
   selector: 'app-soins',
-  imports: [CommonModule, SoinCard],
+  standalone: true,
+  imports: [CommonModule, RouterLink, SoinCardComponent],
   template: `
-    <section class="section">
-      <div class="container">
-        <p class="kicker">Nos soins &amp; spécialités</p>
-        <h1>Des soins adaptés à chaque sourire</h1>
-        <p class="muted intro">Implantologie, orthodontie, blanchiment, soins pédiatriques, chirurgie dentaire, détartrage et urgences — cliquez sur un soin pour le détail et la demande de rendez-vous.</p>
-        @if (loading()) { <p class="muted">Chargement…</p> }
-        @if (error()) { <div class="alert alert-error">{{ error() }}</div> }
-        <div class="grid cards">
-          @for (s of soins(); track s.id) { <app-soin-card [soin]="s" /> }
-        </div>
-        @if (!loading() && !soins().length) { <p class="muted">Aucun soin publié pour le moment.</p> }
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a routerLink="/">Accueil</a> <span>/</span> <span>Nos soins</span></div>
+      <div class="kicker">Nos soins &amp; spécialités</div>
+      <h1>Des soins adaptés à chaque besoin</h1>
+      <p class="lead">Découvrez nos spécialités dentaires : prévention, soins, esthétique et urgences. Chaque traitement est expliqué clairement pour vous accompagner en toute confiance.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-3">
+        <app-soin-card *ngFor="let s of soins()" [soin]="s" />
       </div>
-    </section>
-  `,
-  styles: [`
-    .intro { max-width: 70ch; }
-    .cards { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); margin-top: 30px; }
-  `],
+      <div class="empty" *ngIf="!loading() && soins().length === 0">
+        <div class="empty-icon">🦷</div>
+        <p>Les soins seront bientôt disponibles.</p>
+      </div>
+    </div>
+  </section>
+  <section class="cta-band">
+    <div class="container cta-inner">
+      <div>
+        <h2>Un besoin particulier ?</h2>
+        <p>Expliquez-nous votre situation, nous vous orienterons vers le soin adapté.</p>
+      </div>
+      <a routerLink="/rendez-vous" class="btn btn-primary">Demander un rendez-vous</a>
+    </div>
+  </section>
+  `
 })
 export class SoinsPage implements OnInit {
-  private api = inject(ApiService);
-  private seo = inject(SeoService);
-  soins = signal<Soin[]>([]);
-  loading = signal(true);
-  error = signal('');
-  ngOnInit(): void {
-    this.seo.set('Nos soins', 'Découvrez les soins et spécialités du cabinet dentaire : implantologie, orthodontie, blanchiment, soins pédiatriques, chirurgie dentaire.');
-    this.api.soins().subscribe({
-      next: (l) => { this.soins.set(l); this.loading.set(false); },
-      error: () => { this.error.set('Impossible de charger les soins.'); this.loading.set(false); },
-    });
+  api = inject(ApiService); seo = inject(SeoService);
+  soins = signal<Soin[]>([]); loading = signal(true);
+  ngOnInit() {
+    this.seo.set('Nos soins', 'Découvrez nos soins dentaires : implantologie, orthodontie, blanchiment, soins conservateurs, urgences et plus.');
+    this.api.soins().subscribe({ next: v => { this.soins.set(v); this.loading.set(false); }, error: () => this.loading.set(false) });
   }
 }
