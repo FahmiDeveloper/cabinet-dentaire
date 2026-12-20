@@ -1,14 +1,15 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+﻿import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Header } from '../shared/header';
-import { Footer } from '../shared/footer';
-import { WhatsappFab } from '../shared/whatsapp-fab';
+import { RouterOutlet } from '@angular/router';
+import { HeaderComponent } from '../shared/header';
+import { FooterComponent } from '../shared/footer';
+import { WhatsappFabComponent } from '../shared/whatsapp-fab';
 import { ApiService } from '../core/api.service';
 
 @Component({
   selector: 'app-public-layout',
-  imports: [CommonModule, RouterOutlet, Header, Footer, WhatsappFab],
+  standalone: true,
+  imports: [CommonModule, RouterOutlet, HeaderComponent, FooterComponent, WhatsappFabComponent],
   template: `
     <app-header />
     <main><router-outlet /></main>

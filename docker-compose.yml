@@ -10,7 +10,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - cabinet_pgdata:/var/lib/postgresql/data
+      - cabinet_dentaire_pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U cabinet -d cabinet_dentaire"]
       interval: 5s
@@ -18,4 +18,4 @@ services:
       retries: 10
 
 volumes:
-  cabinet_pgdata:
+  cabinet_dentaire_pgdata:

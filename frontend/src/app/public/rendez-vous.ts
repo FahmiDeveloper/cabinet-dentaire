@@ -1,145 +1,151 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+﻿import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '../core/api.service';
-import { Soin } from '../core/models';
 import { SeoService } from '../core/seo.service';
-import { errorMessage } from '../core/interceptors';
+import { Soin } from '../core/models';
 import { telLink, whatsappLink } from '../core/utils';
+import { errorMessage } from '../core/interceptors';
 
 @Component({
   selector: 'app-rendez-vous',
-  imports: [CommonModule, ReactiveFormsModule],
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterLink],
   template: `
-    <section class="section">
-      <div class="container rd">
-        <p class="kicker">Rendez-vous en ligne</p>
-        <h1>Demandez votre rendez-vous en moins d'une minute</h1>
-        <p class="muted">Remplissez ce formulaire : votre demande arrive directement au secrétariat, qui vous rappelle pour confirmer le créneau. Préférez être rappelé tout de suite ?
-          @if (cabinet()?.telephone) { <a [href]="telLink(cabinet()!.telephone)">Appelez-nous</a> }
-          @if (cabinet()?.whatsapp) { ou <a [href]="whatsappLink(cabinet()!.whatsapp)" target="_blank" rel="noopener">écrivez sur WhatsApp</a> }.
-        </p>
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb"><a routerLink="/">Accueil</a> <span>/</span> <span>Rendez-vous</span></div>
+      <div class="kicker">Prise de rendez-vous</div>
+      <h1>Demandez votre rendez-vous en ligne</h1>
+      <p class="lead">Remplissez ce formulaire en moins d'une minute. Notre secrétariat vous rappelle pour confirmer le créneau.</p>
+    </div>
+  </section>
 
-        @if (sent()) {
-          <div class="alert alert-success">
-            Merci ! Votre demande a bien été envoyée au secrétariat. Nous vous rappellerons au <strong>{{ form.value.telephone }}</strong> pour confirmer votre rendez-vous.
-          </div>
-        } @else if (error()) {
-          <div class="alert alert-error">{{ error() }}</div>
-        }
+  <section class="section">
+    <div class="container contact-grid">
+      <div class="form-card">
+        <div *ngIf="sent()" class="alert alert-ok">
+          <strong>Demande envoyée ✅</strong><br>
+          Merci {{ form.nomPatient }} ! Votre demande a bien été reçue. Notre secrétariat vous contactera rapidement pour confirmer le rendez-vous.
+          <div class="mt-16"><button class="btn btn-outline btn-sm" (click)="reset()">Nouvelle demande</button></div>
+        </div>
 
-        <form class="card form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-          <div class="field">
-            <label for="nom">Votre nom *</label>
-            <input id="nom" formControlName="nomPatient" placeholder="Ex. : Amine Ben Salah" autocomplete="name" />
-            @if (submitted() && form.controls.nomPatient.invalid) { <span class="error">Votre nom est obligatoire.</span> }
-          </div>
-          <div class="field">
-            <label for="tel">Votre téléphone *</label>
-            <input id="tel" formControlName="telephone" placeholder="Ex. : 98 123 456" inputmode="tel" autocomplete="tel" />
-            @if (submitted() && form.controls.telephone.invalid) { <span class="error">Un numéro de téléphone valide est obligatoire (il sert à vous rappeler).</span> }
-          </div>
-          <div class="field">
-            <label for="motif">Motif de la consultation</label>
-            <select id="motif" formControlName="soinId">
-              <option [ngValue]="null">Choisir un soin…</option>
-              @for (s of soins(); track s.id) { <option [ngValue]="s.id">{{ s.titre }}</option> }
-              <option value="autre">Autre / je ne sais pas encore</option>
-            </select>
-          </div>
-          @if (form.value.soinId === 'autre' || !form.value.soinId) {
+        <form *ngIf="!sent()" (ngSubmit)="submit()" #f="ngForm">
+          <div class="form-grid">
             <div class="field">
-              <label for="motifLibre">Précisez le motif (optionnel)</label>
-              <input id="motifLibre" formControlName="motif" placeholder="Ex. : douleur sur une molaire" />
+              <label for="nom">Nom complet *</label>
+              <input id="nom" name="nom" [(ngModel)]="form.nomPatient" required placeholder="Votre nom et prénom" />
             </div>
-          }
-          <fieldset class="field creneaux">
-            <legend>Créneau souhaité</legend>
-            <label class="radio"><input type="radio" value="MATIN" formControlName="creneau" /> Le matin</label>
-            <label class="radio"><input type="radio" value="APRES_MIDI" formControlName="creneau" /> L'après-midi</label>
-            <span class="hint">Sans préférence ? Laissez vide, le secrétariat vous proposera.</span>
-          </fieldset>
-          <div class="field">
-            <label for="date">Date souhaitée (optionnel)</label>
-            <input id="date" type="date" formControlName="dateSouhaitee" />
+            <div class="field">
+              <label for="tel">Téléphone *</label>
+              <input id="tel" name="tel" [(ngModel)]="form.telephone" required placeholder="+216 ..." />
+            </div>
+            <div class="field">
+              <label for="motif">Motif / soin souhaité</label>
+              <select id="motif" name="motif" [(ngModel)]="form.motif">
+                <option value="">Choisir un motif...</option>
+                <option *ngFor="let s of soins()" [value]="s.titre">{{ s.titre }}</option>
+                <option value="Contrôle / consultation">Contrôle / consultation</option>
+                <option value="Urgence dentaire">Urgence dentaire</option>
+                <option value="Autre">Autre</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="creneau">Créneau souhaité</label>
+              <select id="creneau" name="creneau" [(ngModel)]="form.creneau">
+                <option [ngValue]="null">Peu importe</option>
+                <option value="MATIN">Matin</option>
+                <option value="APRES_MIDI">Après-midi</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="date">Date souhaitée (optionnel)</label>
+              <input id="date" name="date" type="date" [(ngModel)]="form.dateSouhaitee" />
+            </div>
+            <div class="field">
+              <label for="msg">Message (optionnel)</label>
+              <input id="msg" name="msg" [(ngModel)]="form.message" placeholder="Précision utile, confort..." />
+            </div>
           </div>
-          <div class="field">
-            <label for="msg">Message (optionnel)</label>
-            <textarea id="msg" rows="4" formControlName="message" placeholder="Douleur, questions, traitement en cours…"></textarea>
-          </div>
-          <button type="submit" class="btn btn-primary" [disabled]="sending()">
-            {{ sending() ? 'Envoi en cours…' : 'Envoyer ma demande de rendez-vous' }}
+          <div class="alert alert-err mt-16" *ngIf="err()">{{ err() }}</div>
+          <button class="btn btn-primary btn-block mt-24" type="submit" [disabled]="sending()">
+            {{ sending() ? 'Envoi en cours…' : 'Envoyer ma demande →' }}
           </button>
-          <p class="hint">En envoyant ce formulaire, vous acceptez d'être contacté par le cabinet au numéro indiqué.</p>
+          <p class="form-note">En envoyant ce formulaire, vous acceptez d'être recontacté(e) par le cabinet pour confirmer le rendez-vous. Vos données restent confidentielles.</p>
         </form>
       </div>
-    </section>
-  `,
-  styles: [`
-    .rd { max-width: 760px; }
-    .form { padding: 28px; margin-top: 22px; }
-    .creneaux { border: none; padding: 0; }
-    .creneaux legend { font-weight: 700; font-size: .92rem; margin-bottom: 8px; }
-    .radio { display: inline-flex; align-items: center; gap: 8px; margin-right: 22px; font-weight: 600; }
-    .radio input { width: auto; }
-  `],
+
+      <div class="contact-cards">
+        <div class="card card-pad" style="background:linear-gradient(180deg,#f3fbfa,#fff);">
+          <div class="kicker">Besoin d'une réponse rapide ?</div>
+          <h3>Contactez-nous directement</h3>
+          <p class="muted mb-24">Pour une urgence ou une question rapide, appelez-nous ou écrivez sur WhatsApp.</p>
+          <div class="row">
+            <a *ngIf="cab()?.telephone" [href]="tel()" class="btn btn-light">📞 Appeler</a>
+            <a *ngIf="cab()?.whatsapp" [href]="wa()" target="_blank" rel="noopener" class="btn btn-primary" style="background:#25D366;box-shadow:0 8px 24px rgba(37,211,102,.25)">WhatsApp</a>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">🕒</div>
+          <div>
+            <h4>Horaires d'ouverture</h4>
+            <p style="white-space:pre-line">{{ cab()?.horaires }}</p>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon">📍</div>
+          <div>
+            <h4>Adresse</h4>
+            <p>{{ cab()?.adresse }}<br>{{ cab()?.ville }}</p>
+            <a routerLink="/contact" class="card-link" style="margin-top:8px">Voir le plan →</a>
+          </div>
+        </div>
+        <div class="info-card" style="border-color:#f2d9d2;background:#fffaf8">
+          <div class="info-icon" style="background:#fff1eb;color:#e86b50">🚑</div>
+          <div>
+            <h4>Urgence dentaire ?</h4>
+            <p>Appelez-nous directement pour une prise en charge prioritaire.</p>
+            <a *ngIf="cab()?.telephone" [href]="tel()" style="font-weight:800;color:#d9654a;display:inline-block;margin-top:6px">{{ cab()?.telephone }}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  `
 })
 export class RendezVousPage implements OnInit {
-  private api = inject(ApiService);
-  private fb = inject(FormBuilder);
-  private route = inject(ActivatedRoute);
-  private seo = inject(SeoService);
-  cabinet = this.api.cabinet;
+  api = inject(ApiService); seo = inject(SeoService); route = inject(ActivatedRoute);
+  cab = this.api.cabinet;
   soins = signal<Soin[]>([]);
-  sent = signal(false);
-  sending = signal(false);
-  submitted = signal(false);
-  error = signal('');
+  sending = signal(false); sent = signal(false); err = signal('');
+  form: any = { nomPatient:'', telephone:'', motif:'', soinId:null, creneau:null, dateSouhaitee:null, message:'' };
 
-  form = this.fb.nonNullable.group({
-    nomPatient: ['', [Validators.required, Validators.maxLength(160)]],
-    telephone: ['', [Validators.required, Validators.pattern(/^[+0-9][0-9\s().-]{6,19}$/)]],
-    soinId: this.fb.control<any>(null),
-    motif: [''],
-    creneau: this.fb.control<'MATIN' | 'APRES_MIDI' | null>(null),
-    dateSouhaitee: [''],
-    message: [''],
-  });
-
-  ngOnInit(): void {
-    this.seo.set('Prendre rendez-vous', 'Demandez un rendez-vous au cabinet dentaire en ligne : motif, créneau matin ou après-midi, téléphone. Réponse rapide du secrétariat.');
-    this.api.loadCabinet().subscribe({ error: () => {} });
-    this.api.soins().subscribe({
-      next: (list) => {
-        this.soins.set(list);
-        const soinId = this.route.snapshot.queryParamMap.get('soinId');
-        if (soinId) this.form.controls.soinId.setValue(Number(soinId));
-      },
-      error: () => {},
-    });
+  ngOnInit() {
+    this.seo.set('Prendre rendez-vous', 'Demandez un rendez-vous en ligne en moins d\'une minute. Notre secrétariat vous rappelle pour confirmer.');
+    this.api.soins().subscribe({ next: v => {
+      this.soins.set(v);
+      const sid = this.route.snapshot.queryParamMap.get('soin');
+      const motif = this.route.snapshot.queryParamMap.get('motif');
+      if (sid) { this.form.soinId = Number(sid); const found = v.find(x=>x.id===Number(sid)); if(found) this.form.motif = found.titre; }
+      if (motif && !this.form.motif) this.form.motif = motif;
+    }, error: () => {} });
   }
 
-  submit(): void {
-    this.submitted.set(true);
-    this.error.set('');
-    if (this.form.invalid) return;
-    const v = this.form.getRawValue();
-    const isAutre = v.soinId === 'autre';
+  submit() {
+    this.err.set('');
+    if (!this.form.nomPatient?.trim() || !this.form.telephone?.trim()) { this.err.set('Merci d\'indiquer votre nom et votre téléphone.'); return; }
     this.sending.set(true);
-    this.api.createRdv({
-      nomPatient: v.nomPatient,
-      telephone: v.telephone,
-      soinId: !isAutre && v.soinId ? Number(v.soinId) : undefined,
-      motif: isAutre || !v.soinId ? (v.motif || undefined) : undefined,
-      creneau: v.creneau || undefined,
-      dateSouhaitee: v.dateSouhaitee || undefined,
-      message: v.message || undefined,
-    }).subscribe({
+    const payload = { ...this.form };
+    if (!payload.dateSouhaitee) payload.dateSouhaitee = null;
+    if (!payload.creneau) payload.creneau = null;
+    if (!payload.soinId) payload.soinId = null;
+    this.api.createDemande(payload).subscribe({
       next: () => { this.sending.set(false); this.sent.set(true); },
-      error: (e) => { this.sending.set(false); this.error.set(errorMessage(e, 'L\'envoi a échoué. Réessayez ou contactez le cabinet par téléphone.')); },
+      error: (e) => { this.sending.set(false); this.err.set(errorMessage(e)); }
     });
   }
-  telLink = telLink;
-  whatsappLink = whatsappLink;
+  reset() { this.sent.set(false); this.form = { nomPatient:'', telephone:'', motif:'', soinId:null, creneau:null, dateSouhaitee:null, message:'' }; }
+  tel() { return telLink(this.cab()?.telephone); }
+  wa() { return whatsappLink(this.cab()?.whatsapp); }
 }
