@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { PublicLayout } from './public/public-layout';
-import { Home } from './public/home';
+import { HomePage } from './public/home';
 import { SoinsPage } from './public/soins';
 import { SoinDetailPage } from './public/soin-detail';
 import { CabinetPage } from './public/cabinet';
@@ -10,44 +10,42 @@ import { ContactPage } from './public/contact';
 import { LoginPage } from './admin/login';
 import { AdminLayout } from './admin/admin-layout';
 import { DashboardPage } from './admin/dashboard';
-import { RendezVousAdminPage } from './admin/rendez-vous-admin';
+import { RdvAdminPage } from './admin/rdv-admin';
 import { SoinsAdminPage } from './admin/soins-admin';
 import { EquipeGalerieAdminPage } from './admin/equipe-galerie-admin';
 import { FaqAdminPage } from './admin/faq-admin';
-import { CabinetSettingsPage } from './admin/cabinet-settings';
+import { CabinetAdminPage } from './admin/cabinet-admin';
 import { ComptesPage } from './admin/comptes';
 import { authGuard, docteurGuard } from './core/guards';
 
 export const routes: Routes = [
-  // ---- Site public ----
   {
     path: '',
     component: PublicLayout,
     children: [
-      { path: '', component: Home, title: 'Cabinet Dentaire à Tunis' },
-      { path: 'soins', component: SoinsPage },
+      { path: '', component: HomePage, title: 'Cabinet Dentaire | Dentiste à Tunis' },
+      { path: 'soins', component: SoinsPage, title: 'Nos soins | Cabinet Dentaire' },
       { path: 'soins/:slug', component: SoinDetailPage },
-      { path: 'cabinet', component: CabinetPage },
-      { path: 'rendez-vous', component: RendezVousPage },
-      { path: 'faq', component: FaqPage },
-      { path: 'contact', component: ContactPage },
+      { path: 'cabinet', component: CabinetPage, title: 'Le cabinet & �quipe | Cabinet Dentaire' },
+      { path: 'rendez-vous', component: RendezVousPage, title: 'Prendre rendez-vous | Cabinet Dentaire' },
+      { path: 'faq', component: FaqPage, title: 'Conseils & FAQ | Cabinet Dentaire' },
+      { path: 'contact', component: ContactPage, title: 'Contact & acc�s | Cabinet Dentaire' },
     ],
   },
-  // ---- Administration ----
-  { path: 'admin/login', component: LoginPage },
+  { path: 'admin/login', component: LoginPage, title: 'Connexion | Cabinet Dentaire' },
   { path: 'login', redirectTo: 'admin/login' },
   {
     path: 'admin',
     component: AdminLayout,
     canActivateChild: [authGuard],
     children: [
-      { path: '', component: DashboardPage, canActivate: [docteurGuard] },
-      { path: 'rendez-vous', component: RendezVousAdminPage },
-      { path: 'soins', component: SoinsAdminPage, canActivate: [docteurGuard] },
-      { path: 'equipe-galerie', component: EquipeGalerieAdminPage, canActivate: [docteurGuard] },
-      { path: 'faq', component: FaqAdminPage, canActivate: [docteurGuard] },
-      { path: 'cabinet', component: CabinetSettingsPage, canActivate: [docteurGuard] },
-      { path: 'comptes', component: ComptesPage, canActivate: [docteurGuard] },
+      { path: '', component: DashboardPage, canActivate: [docteurGuard], title: 'Tableau de bord' },
+      { path: 'rendez-vous', component: RdvAdminPage, title: 'Demandes de rendez-vous' },
+      { path: 'soins', component: SoinsAdminPage, canActivate: [docteurGuard], title: 'Soins' },
+      { path: 'equipe-galerie', component: EquipeGalerieAdminPage, canActivate: [docteurGuard], title: '�quipe & Galerie' },
+      { path: 'faq', component: FaqAdminPage, canActivate: [docteurGuard], title: 'FAQ' },
+      { path: 'cabinet', component: CabinetAdminPage, canActivate: [docteurGuard], title: 'Cabinet' },
+      { path: 'comptes', component: ComptesPage, canActivate: [docteurGuard], title: 'Comptes' },
     ],
   },
   { path: '**', redirectTo: '' },
