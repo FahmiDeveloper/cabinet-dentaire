@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+﻿import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../core/api.service';
@@ -34,8 +34,8 @@ import { errorMessage } from '../core/interceptors';
         <div class="field"><label>URL du logo</label><input [(ngModel)]="c.logoUrl" /></div>
         <div class="field"><label>Facebook (URL)</label><input [(ngModel)]="c.facebookUrl" /></div>
         <div class="field"><label>Instagram (URL)</label><input [(ngModel)]="c.instagramUrl" /></div>
-        <div class="field full" style="border-top:1px solid var(--line);padding-top:18px;margin-top:6px">
-          <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" [(ngModel)]="c.annonceActive" /> Afficher le bandeau d'annonce sur le site</label>
+        <div class="field full cabinet-annonce-row">
+          <label class="check-inline cabinet-annonce-check"><input type="checkbox" [(ngModel)]="c.annonceActive" /> <span>Afficher le bandeau d'annonce sur le site</span></label>
         </div>
         <div class="field full"><label>Texte de l'annonce (congés, garde, info...)</label><input [(ngModel)]="c.annonceTexte" placeholder="Ex: Cabinet fermé du 1er au 15 août." /></div>
       </div>

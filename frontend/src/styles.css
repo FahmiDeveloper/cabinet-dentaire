@@ -422,9 +422,9 @@ tbody tr:last-child td{border-bottom:0}
 @media(max-width:560px){
   .stat-cards{grid-template-columns:1fr;gap:12px}
   .stat-card{padding:16px}
-  .stat-card-top{margin-bottom:12px}
+  .stat-card-top{margin-bottom:12px;align-items:center}
   .stat-label{font-size:.88rem}
-  .stat-value-row{gap:8px}
+  .stat-value-row{gap:8px;align-items:center}
   .stat-value{font-size:1.9rem}
   .stat-note{font-size:.84rem}
   .recent-card{padding:14px 0}
@@ -521,3 +521,110 @@ tbody tr:last-child td{border-bottom:0}
 /* cabinet save button alignment (force right on desktop) */
 .panel-body .cabinet-save-row{display:flex !important;justify-content:flex-end !important;align-items:center;gap:12px;width:100%}
 .panel-body .cabinet-save-row .btn{margin-left:auto;margin-right:0}
+/* soins admin cards + form checks */
+.soin-cards{display:grid;gap:14px}
+.soin-admin-card{border:1px solid #cfdedd;border-radius:14px;padding:18px;background:#fff;box-shadow:0 1px 2px rgba(20,50,58,.03);display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.soin-admin-card-main{min-width:0;flex:1}
+.soin-admin-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:12px}
+.soin-admin-badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.soin-admin-meta{display:flex;gap:18px;flex-wrap:wrap;font-size:.9rem;color:#5f757c}
+.soin-admin-actions{display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0}
+.soin-checks-field{justify-content:flex-end}
+.field-label-spacer{display:block;font-size:.86rem;font-weight:600;margin-bottom:8px;visibility:hidden}
+.soin-checks{display:flex;align-items:center;gap:18px;flex-wrap:nowrap;min-height:48px}
+.check-inline{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--ink);white-space:nowrap}
+.check-inline input{width:16px;height:16px;margin:0}
+@media(max-width:900px){
+  .soin-admin-card{flex-direction:column;align-items:stretch}
+  .soin-admin-actions{justify-content:flex-start}
+}
+@media(max-width:700px){
+  .soin-checks-field{justify-content:flex-start}
+  .field-label-spacer{display:none}
+  .soin-checks{min-height:auto;gap:16px;flex-wrap:nowrap}
+}
+@media(max-width:560px){
+  .soin-admin-card{padding:16px}
+  .soin-admin-card-top{flex-direction:column;align-items:flex-start}
+  .soin-admin-badges{justify-content:flex-start}
+  .soin-admin-actions .btn{flex:1}
+}
+/* soins desktop table + mobile cards */
+.desktop-only{display:block}
+.mobile-only{display:none}
+@media(max-width:900px){
+  .desktop-only{display:none !important}
+  .mobile-only{display:block !important}
+}
+/* shared admin cards */
+.admin-cards{display:grid;gap:14px}
+.admin-card{border:1px solid #cfdedd;border-radius:14px;padding:16px;background:#fff;box-shadow:0 1px 2px rgba(20,50,58,.03);display:flex;flex-direction:column;gap:14px}
+.admin-card-main{min-width:0}
+.admin-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+.admin-card-media{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.admin-card-thumb{width:72px;height:56px;object-fit:cover;border-radius:10px;background:#eef4f4;flex-shrink:0;border:1px solid #e3eceb}
+.admin-card-meta{display:flex;gap:16px;flex-wrap:wrap;font-size:.9rem;color:#5f757c}
+.admin-card-actions{display:flex;gap:8px;flex-wrap:wrap}
+.admin-card-actions .btn{flex:1}
+.panel-head-wrap{gap:12px;flex-wrap:wrap}
+/* checkbox with label under it */
+.check-field{justify-content:flex-start}
+.check-field .field-label{display:block;font-size:.86rem;font-weight:600;margin-bottom:8px;color:var(--ink)}
+.check-field .check-inline{display:inline-flex;flex-direction:column;align-items:flex-start;gap:8px;white-space:normal}
+.check-field .check-inline input{width:16px;height:16px;margin:0}
+@media(max-width:560px){
+  .admin-card-top{flex-direction:column;align-items:flex-start}
+}
+.check-stacked{display:inline-flex;flex-direction:column;align-items:flex-start;gap:8px}
+.check-stacked input{margin:0}
+@media(max-width:700px){
+  .check-field .field-label-spacer{display:none}
+}
+/* admin panel head on mobile: button on the right */
+@media(max-width:700px){
+  .panel-head-wrap{flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px}
+  .panel-head-wrap > div{min-width:0}
+  .panel-head-wrap .btn{flex-shrink:0;white-space:nowrap}
+}
+/* equipe form tighter vertical spacing + taller gallery thumb on mobile */
+.equipe-form-grid{row-gap:10px}
+.equipe-form-grid .soin-checks-field{justify-content:flex-end;align-self:end}
+.equipe-form-grid .field-label-spacer{display:none}
+.equipe-form-grid .soin-checks{min-height:46px}
+@media(max-width:700px){
+  .equipe-form-grid .soin-checks-field{justify-content:flex-start;align-self:stretch}
+  .equipe-form-grid .soin-checks{min-height:auto}
+}
+@media(max-width:900px){
+  .admin-card-media{align-items:stretch}
+  .admin-card-media > div{display:flex;flex-direction:column;justify-content:center}
+  .admin-card-thumb{height:auto;min-height:82px;align-self:stretch}
+}
+/* mobile list headers: add button next to title + centered action button labels */
+.btn.desktop-only{display:inline-flex}
+.btn.mobile-only{display:none}
+@media(max-width:900px){
+  .btn.mobile-only{display:inline-flex !important}
+  .admin-card-actions .btn,.soin-admin-actions .btn{justify-content:center;text-align:center}
+  .panel-head-wrap{align-items:center;flex-wrap:nowrap;gap:10px}
+  .panel-head-wrap h2{margin:0}
+}
+/* panel title + action button beside it */
+.panel-title-inline{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.panel-title-inline h2{margin:0}
+.soin-admin-details{display:grid;gap:6px}
+@media(max-width:900px){
+  .panel-title-inline .rdv-refresh-btn{flex-shrink:0}
+}
+/* rdv mobile: center delete button label */
+@media(max-width:900px){
+  .rdv-delete-btn{justify-content:center;text-align:center}
+}
+/* cabinet annonce checkbox beside label, aligned right (desktop + mobile) */
+.cabinet-annonce-row{display:flex;justify-content:flex-end;align-items:center;border-top:1px solid var(--line);padding-top:18px;margin-top:6px}
+.cabinet-annonce-check{display:inline-flex;align-items:center;gap:10px;font-weight:700;color:var(--ink);white-space:normal;text-align:left}
+.cabinet-annonce-check input{width:16px;height:16px;margin:0;flex-shrink:0}
+@media(max-width:700px){
+  .cabinet-annonce-row{justify-content:flex-end}
+  .cabinet-save-row .btn{justify-content:center;text-align:center}
+}

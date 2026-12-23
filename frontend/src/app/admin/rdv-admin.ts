@@ -28,7 +28,6 @@ import { errorMessage } from '../core/interceptors';
         </select>
         <input class="rdv-search-input" [ngModel]="search()" (ngModelChange)="search.set($event)" placeholder="Rechercher (nom, téléphone, motif)" />
       </div>
-      <button class="btn btn-primary btn-sm rdv-refresh-btn" (click)="load()">Actualiser</button>
     </div>
   </div>
 
@@ -36,11 +35,12 @@ import { errorMessage } from '../core/interceptors';
   <div class="alert alert-err" *ngIf="err()">{{ err() }}</div>
 
   <div class="panel">
-    <div class="panel-head">
+    <div class="panel-head panel-head-wrap">
       <div>
         <h2>{{ filteredItems().length }} demande(s)</h2>
         <p class="panel-sub">Gérez les demandes reçues depuis le site.</p>
       </div>
+      <button class="btn btn-primary btn-sm rdv-refresh-btn" (click)="load()">Actualiser</button>
     </div>
     <div class="panel-body" *ngIf="filteredItems().length; else empty">
       <div class="rdv-cards">
