@@ -1,4 +1,4 @@
-﻿import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -14,7 +14,7 @@ import { errorMessage } from '../core/interceptors';
     <div class="login-card">
       <a class="brand" routerLink="/">
         <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" width="26" height="26"><path d="M12 3C8 3 5 5.5 5 9.5c0 3.2 1.2 5 2.2 7.3.8 1.9 1.1 4.7 2.5 4.7 1.2 0 1.4-2.8 2.4-4.4 1-1.6 1.4-1.6 1.8 0 1 1.6 1.2 4.4 2.4 4.4 1.4 0 1.7-2.8 2.5-4.7 1-2.3 2.2-4.1 2.2-7.3C19 5.5 16 3 12 3Z" fill="currentColor"/></svg></div>
-        <div><div class="brand-name">Denta<span>Care</span></div><div class="brand-sub">Espace administration</div></div>
+        <div><div class="brand-name">Denta<span>Care</span></div><div class="brand-sub">Administration</div></div>
       </a>
       <h1>Connexion</h1>
       <p class="sub">Accédez à l'espace de gestion du cabinet.</p>

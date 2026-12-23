@@ -10,9 +10,14 @@ import { errorMessage } from '../core/interceptors';
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-  <div class="admin-top">
-    <div><h1>Comptes</h1><p>Gérez les accès (maximum 2 comptes : docteur + secrétariat).</p></div>
-    <button class="btn btn-primary btn-sm" (click)="newItem()" [disabled]="items().length >= 2">+ Nouveau compte</button>
+  <div class="admin-page-head">
+    <div class="admin-top">
+      <div><h1>Comptes</h1><p>Gérez les accès (maximum 2 comptes : docteur + secrétariat).</p></div>
+    </div>
+    <div class="admin-actions-row">
+      <div></div>
+      <button class="btn btn-primary btn-sm" (click)="newItem()" [disabled]="items().length >= 2">+ Nouveau compte</button>
+    </div>
   </div>
   <div class="alert alert-ok" *ngIf="msg()">{{ msg() }}</div>
   <div class="alert alert-err" *ngIf="err()">{{ err() }}</div>

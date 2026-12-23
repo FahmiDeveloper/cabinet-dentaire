@@ -10,9 +10,14 @@ import { errorMessage } from '../core/interceptors';
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-  <div class="admin-top">
-    <div><h1>Soins & spécialités</h1><p>Ajoutez, modifiez ou masquez les soins affichés sur le site.</p></div>
-    <button class="btn btn-primary btn-sm" (click)="newItem()">+ Nouveau soin</button>
+  <div class="admin-page-head">
+    <div class="admin-top">
+      <div><h1>Soins & spécialités</h1><p>Ajoutez, modifiez ou masquez les soins affichés sur le site.</p></div>
+    </div>
+    <div class="admin-actions-row">
+      <div></div>
+      <button class="btn btn-primary btn-sm" (click)="newItem()">+ Nouveau soin</button>
+    </div>
   </div>
   <div class="alert alert-ok" *ngIf="msg()">{{ msg() }}</div>
   <div class="alert alert-err" *ngIf="err()">{{ err() }}</div>
@@ -58,7 +63,7 @@ import { errorMessage } from '../core/interceptors';
             <td>{{ s.ordre }}</td>
             <td><strong>{{ s.titre }}</strong><div class="muted" style="font-size:.8rem">/{{ s.slug }}</div></td>
             <td>{{ s.visible ? 'Oui' : 'Non' }}</td>
-            <td>{{ s.aLaUne ? '⭐' : '—' }}</td>
+            <td>{{ s.aLaUne ? '✓' : '-' }}</td>
             <td>{{ s.vues }}</td>
             <td class="row" style="gap:8px">
               <button class="btn btn-light btn-sm" (click)="edit(s)">Modifier</button>

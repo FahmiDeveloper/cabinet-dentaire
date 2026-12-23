@@ -13,7 +13,7 @@ import { telLink, whatsappLink } from '../core/utils';
     <div class="container footer-grid">
       <div class="footer-brand">
         <div class="brand-name">Denta<span>Care</span></div>
-        <p>{{ cab()?.aPropos || 'Des soins dentaires modernes, doux et personnalisés dans un environnement rassurant.' }}</p>
+        <p>{{ cab()?.aPropos || 'Des soins dentaires modernes, doux et personnalisï¿½s dans un environnement rassurant.' }}</p>
         <div class="socials">
           <a class="social" *ngIf="cab()?.facebookUrl" [href]="cab()?.facebookUrl" target="_blank" rel="noopener" aria-label="Facebook">f</a>
           <a class="social" *ngIf="cab()?.instagramUrl" [href]="cab()?.instagramUrl" target="_blank" rel="noopener" aria-label="Instagram">ig</a>
@@ -25,7 +25,7 @@ import { telLink, whatsappLink } from '../core/utils';
         <ul class="footer-links">
           <li><a routerLink="/">Accueil</a></li>
           <li><a routerLink="/soins">Nos soins</a></li>
-          <li><a routerLink="/cabinet">Le cabinet & l'équipe</a></li>
+          <li><a routerLink="/cabinet">Le cabinet & l'ï¿½quipe</a></li>
           <li><a routerLink="/rendez-vous">Prendre rendez-vous</a></li>
           <li><a routerLink="/faq">Conseils & FAQ</a></li>
         </ul>
@@ -51,8 +51,8 @@ import { telLink, whatsappLink } from '../core/utils';
       </div>
     </div>
     <div class="container footer-bottom">
-      <span>© {{ year }} {{ cab()?.nomCabinet || 'Cabinet Dentaire' }}. Tous droits réservés.</span>
-      <span><a routerLink="/admin/login" style="color:#7fa3a7">Espace administration</a></span>
+      <span>ï¿½ {{ year }} {{ cab()?.nomCabinet || 'Cabinet Dentaire' }}. Tous droits rï¿½servï¿½s.</span>
+      <span><a routerLink="/admin/login" style="color:#7fa3a7">Administration</a></span>
     </div>
   </footer>
   `

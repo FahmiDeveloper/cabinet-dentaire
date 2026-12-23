@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+﻿import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { ApiService } from '../core/api.service';
@@ -11,17 +11,17 @@ import { telLink } from '../core/utils';
   imports: [CommonModule, RouterLink, RouterLinkActive],
   template: `
   <div class="notice-bar" *ngIf="cab()?.annonceActive && cab()?.annonceTexte">
-    <div class="container"><span>📢</span><span>{{ cab()?.annonceTexte }}</span></div>
+    <div class="container"><span>&#8505;&#65039;</span><span>{{ cab()?.annonceTexte }}</span></div>
   </div>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" routerLink="/">
+      <a class="brand" routerLink="/" (click)="open.set(false)">
         <div class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none"><path d="M12 3C8 3 5 5.5 5 9.5c0 3.2 1.2 5 2.2 7.3.8 1.9 1.1 4.7 2.5 4.7 1.2 0 1.4-2.8 2.4-4.4 1-1.6 1.4-1.6 1.8 0 1 1.6 1.2 4.4 2.4 4.4 1.4 0 1.7-2.8 2.5-4.7 1-2.3 2.2-4.1 2.2-7.3C19 5.5 16 3 12 3Z" fill="currentColor" opacity=".95"/></svg>
         </div>
-        <div>
-          <div class="brand-name">Denta<span>Care</span></div>
-          <div class="brand-sub">Cabinet Dentaire</div>
+        <div class="brand-text">
+          <div class="brand-name">Cabinet<span>Dentaire</span></div>
+          <div class="brand-sub">Soins &amp; sourire</div>
         </div>
       </a>
 
@@ -36,13 +36,14 @@ import { telLink } from '../core/utils';
         <a routerLink="/faq" routerLinkActive="active" (click)="open.set(false)">Conseils</a>
         <a routerLink="/contact" routerLinkActive="active" (click)="open.set(false)">Contact</a>
         <a class="nav-mobile-account" [routerLink]="accountLink()" (click)="open.set(false)">
-          <span aria-hidden="true">👤</span> {{ accountLabel() }}
+          <span aria-hidden="true">&#128100;</span> {{ accountLabel() }}
         </a>
+        <a class="nav-mobile-cta btn btn-primary btn-sm" routerLink="/rendez-vous" (click)="open.set(false)">Prendre rendez-vous</a>
       </nav>
 
       <div class="header-actions">
         <a class="btn btn-outline btn-sm phone-btn" [href]="telHref()" *ngIf="cab()?.telephone">
-          <span aria-hidden="true">☎</span> {{ cab()?.telephone }}
+          <span aria-hidden="true">&#9742;</span> {{ cab()?.telephone }}
         </a>
         <a class="account-link" [routerLink]="accountLink()" [title]="accountLabel()">
           <span class="account-icon" aria-hidden="true">
@@ -50,7 +51,7 @@ import { telLink } from '../core/utils';
           </span>
           <span class="account-text">{{ accountLabel() }}</span>
         </a>
-        <a class="btn btn-primary btn-sm" routerLink="/rendez-vous">Prendre rendez-vous</a>
+        <a class="btn btn-primary btn-sm header-cta" routerLink="/rendez-vous">Prendre rendez-vous</a>
       </div>
     </div>
   </header>
