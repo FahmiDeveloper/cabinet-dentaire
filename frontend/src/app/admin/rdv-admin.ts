@@ -1,4 +1,4 @@
-﻿import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../core/api.service';
@@ -10,20 +10,24 @@ import { errorMessage } from '../core/interceptors';
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-  <div class="admin-top">
-    <div>
-      <h1>Demandes de rendez-vous</h1>
-      <p>Consultez les demandes reçues et mettez à jour leur statut.</p>
+  <div class="admin-page-head">
+    <div class="admin-top">
+      <div>
+        <h1>Demandes de rendez-vous</h1>
+        <p>Consultez les demandes reçues et mettez à jour leur statut.</p>
+      </div>
     </div>
-    <div class="row">
-      <select class="field" style="padding:10px 14px;border:1px solid var(--line);border-radius:10px;font:inherit" [(ngModel)]="filter" (ngModelChange)="load()">
-        <option value="">Tous les statuts</option>
-        <option value="NOUVEAU">Nouveau</option>
-        <option value="CONFIRME">Confirmé</option>
-        <option value="REPORTE">Reporté</option>
-        <option value="TRAITE">Traité</option>
-      </select>
-      <button class="btn btn-light btn-sm" (click)="load()">Actualiser</button>
+    <div class="admin-actions-row">
+      <div class="row rdv-filters">
+        <select class="rdv-filter-select" [(ngModel)]="filter" (ngModelChange)="load()">
+          <option value="">Tous les statuts</option>
+          <option value="NOUVEAU">Nouveau</option>
+          <option value="CONFIRME">Confirmé</option>
+          <option value="REPORTE">Reporté</option>
+          <option value="TRAITE">Traité</option>
+        </select>
+        <input class="rdv-search-input" [ngModel]="search()" (ngModelChange)="search.set($event)" placeholder="Rechercher (nom, téléphone, motif)" />
+      </div>
     </div>
   </div>
 
@@ -31,36 +35,59 @@ import { errorMessage } from '../core/interceptors';
   <div class="alert alert-err" *ngIf="err()">{{ err() }}</div>
 
   <div class="panel">
-    <div class="panel-head"><h2>{{ items().length }} demande(s)</h2></div>
-    <div class="table-wrap" *ngIf="items().length; else empty">
-      <table>
-        <thead><tr><th>Patient</th><th>Motif</th><th>Créneau</th><th>Reçu le</th><th>Statut</th><th>Note interne</th><th>Actions</th></tr></thead>
-        <tbody>
-          <tr *ngFor="let r of items()">
-            <td><strong>{{ r.nomPatient }}</strong><div class="muted" style="font-size:.8rem">{{ r.telephone }}</div></td>
-            <td>{{ r.motif || r.soinTitre || '—' }}<div class="muted" style="font-size:.78rem" *ngIf="r.message">{{ r.message }}</div></td>
-            <td>{{ creneauLabel(r.creneau) }}<div class="muted" style="font-size:.78rem" *ngIf="r.dateSouhaitee">{{ r.dateSouhaitee }}</div></td>
-            <td style="white-space:nowrap">{{ r.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
-            <td>
-              <select [ngModel]="r.statut" (ngModelChange)="changeStatut(r, $event)" style="padding:8px 10px;border-radius:10px;border:1px solid var(--line);font:inherit;font-size:.85rem">
+    <div class="panel-head panel-head-wrap">
+      <div>
+        <h2>{{ filteredItems().length }} demande(s)</h2>
+        <p class="panel-sub">Gérez les demandes reçues depuis le site.</p>
+      </div>
+      <button class="btn btn-primary btn-sm rdv-refresh-btn" (click)="load()">Actualiser</button>
+    </div>
+    <div class="panel-body" *ngIf="filteredItems().length; else empty">
+      <div class="rdv-cards">
+        <article class="rdv-card" *ngFor="let r of filteredItems()">
+          <div class="rdv-card-main">
+            <div class="rdv-card-top">
+              <div class="cell-main">{{ r.nomPatient }}</div>
+              <span class="badge" [ngClass]="klass(r.statut)">{{ label(r.statut) }}</span>
+            </div>
+            <div class="rdv-details-grid">
+              <div class="rdv-detail"><span class="detail-label">Téléphone :</span> {{ r.telephone || '—' }}</div>
+              <div class="rdv-detail"><span class="detail-label">Motif :</span> {{ r.motif || r.soinTitre || '—' }}</div>
+              <div class="rdv-detail" *ngIf="r.message"><span class="detail-label">Message :</span> {{ r.message }}</div>
+              <div class="rdv-detail"><span class="detail-label">Créneau :</span> {{ creneauLabel(r.creneau) }}</div>
+              <div class="rdv-detail"><span class="detail-label">Date souhaitée :</span> {{ formatDateSouhaitee(r.dateSouhaitee) }}</div>
+              <div class="rdv-detail"><span class="detail-label">Reçu le :</span> {{ r.createdAt | date:'dd/MM/yyyy HH:mm' }}</div>
+            </div>
+          </div>
+
+          <div class="rdv-card-actions">
+            <label class="rdv-field">
+              <span class="rdv-meta-label">Statut</span>
+              <select class="rdv-select" [ngModel]="r.statut" (ngModelChange)="changeStatut(r, $event)">
                 <option value="NOUVEAU">Nouveau</option>
                 <option value="CONFIRME">Confirmé</option>
                 <option value="REPORTE">Reporté</option>
                 <option value="TRAITE">Traité</option>
               </select>
-            </td>
-            <td style="min-width:240px">
+            </label>
+
+            <label class="rdv-field rdv-note-field">
+              <span class="rdv-meta-label">Note interne</span>
               <div class="note-cell">
                 <input [(ngModel)]="r.noteInterne" (ngModelChange)="onNoteChange(r)" placeholder="Note (ex: rappelé)" class="note-input" />
                 <button *ngIf="isNoteDirty(r)" class="btn btn-light btn-sm note-ok" (click)="saveNote(r)">OK</button>
               </div>
-            </td>
-            <td style="white-space:nowrap"><button class="btn btn-light btn-sm btn-danger-soft" (click)="remove(r)">Supprimer</button></td>
-          </tr>
-        </tbody>
-      </table>
+            </label>
+
+            <div class="rdv-delete-wrap">
+              <span class="rdv-meta-label">Action</span>
+              <button class="btn btn-light btn-sm btn-danger-soft rdv-delete-btn" (click)="remove(r)">Supprimer</button>
+            </div>
+          </div>
+        </article>
+      </div>
     </div>
-    <ng-template #empty><div class="empty"><div class="empty-icon">📅</div><p>Aucune demande de rendez-vous pour le moment.</p></div></ng-template>
+    <ng-template #empty><div class="empty"><div class="empty-icon">&#9993;</div><p>Aucune demande de rendez-vous pour le moment.</p></div></ng-template>
   </div>
   `
 })
@@ -68,9 +95,16 @@ export class RdvAdminPage implements OnInit {
   api = inject(ApiService);
   items = signal<Demande[]>([]);
   filter: '' | StatutRdv = '';
+  search = signal('');
   msg = signal(''); err = signal('');
   private savedNotes: Record<number, string> = {};
   private dirtyNotes = signal<Record<number, boolean>>({});
+  filteredItems = computed(() => {
+    const q = this.search().trim().toLowerCase();
+    if (!q) return this.items();
+    return this.items().filter(r => [r.nomPatient, r.telephone, r.motif, r.soinTitre, r.message]
+      .some(v => (v || '').toLowerCase().includes(q)));
+  });
   ngOnInit() { this.load(); }
   load() {
     this.api.adminDemandes(this.filter || undefined).subscribe({
@@ -91,6 +125,14 @@ export class RdvAdminPage implements OnInit {
   }
   isNoteDirty(r: Demande): boolean { return !!this.dirtyNotes()[r.id]; }
   creneauLabel(c: any) { return c === 'MATIN' ? 'Matin' : c === 'APRES_MIDI' ? 'Après-midi' : '—'; }
+  formatDateSouhaitee(v?: string | null) {
+    if (!v) return '\u2014';
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v);
+    if (!m) return v;
+    return m[3] + '/' + m[2] + '/' + m[1];
+  }
+  label(s: any) { return (STATUT_LABELS as any)[s] || s; }
+  klass(s: any) { return (STATUT_CLASS as any)[s] || ''; }
   changeStatut(r: Demande, statut: StatutRdv) {
     this.api.updateDemande(r.id, { statut, noteInterne: r.noteInterne }).subscribe({
       next: v => { r.statut = v.statut; this.flash('Statut mis à jour.'); },
@@ -103,7 +145,6 @@ export class RdvAdminPage implements OnInit {
       next: () => {
         r.noteInterne = note;
         this.savedNotes[r.id] = note;
-        // replace signal object so *ngIf re-evaluates reliably
         this.dirtyNotes.set({ ...this.dirtyNotes(), [r.id]: false });
         this.flash('Note enregistrée.');
       },
@@ -116,3 +157,4 @@ export class RdvAdminPage implements OnInit {
   }
   flash(m: string) { this.msg.set(m); setTimeout(() => this.msg.set(''), 2500); }
 }
+

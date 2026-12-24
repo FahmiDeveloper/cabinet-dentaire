@@ -10,8 +10,10 @@ import { errorMessage } from '../core/interceptors';
   standalone: true,
   imports: [CommonModule, FormsModule],
   template: `
-  <div class="admin-top">
-    <div><h1>Informations du cabinet</h1><p>Ces informations s'affichent sur le site public (contact, pied de page, WhatsApp...).</p></div>
+  <div class="admin-page-head">
+    <div class="admin-top">
+      <div><h1>Informations du cabinet</h1><p>Ces informations s'affichent sur le site public (contact, pied de page, WhatsApp...).</p></div>
+    </div>
   </div>
   <div class="alert alert-ok" *ngIf="msg()">{{ msg() }}</div>
   <div class="alert alert-err" *ngIf="err()">{{ err() }}</div>
@@ -32,12 +34,14 @@ import { errorMessage } from '../core/interceptors';
         <div class="field"><label>URL du logo</label><input [(ngModel)]="c.logoUrl" /></div>
         <div class="field"><label>Facebook (URL)</label><input [(ngModel)]="c.facebookUrl" /></div>
         <div class="field"><label>Instagram (URL)</label><input [(ngModel)]="c.instagramUrl" /></div>
-        <div class="field full" style="border-top:1px solid var(--line);padding-top:18px;margin-top:6px">
-          <label style="display:flex;gap:10px;align-items:center;font-weight:700"><input type="checkbox" [(ngModel)]="c.annonceActive" /> Afficher le bandeau d'annonce sur le site</label>
+        <div class="field full cabinet-annonce-row">
+          <label class="check-inline cabinet-annonce-check"><input type="checkbox" [(ngModel)]="c.annonceActive" /> <span>Afficher le bandeau d'annonce sur le site</span></label>
         </div>
         <div class="field full"><label>Texte de l'annonce (congés, garde, info...)</label><input [(ngModel)]="c.annonceTexte" placeholder="Ex: Cabinet fermé du 1er au 15 août." /></div>
       </div>
-      <div class="row mt-24"><button class="btn btn-primary" (click)="save()">Enregistrer les informations</button></div>
+      <div class="cabinet-save-row mt-24" style="display:flex;justify-content:flex-end;align-items:center;gap:12px;width:100%">
+        <button class="btn btn-primary" (click)="save()">Enregistrer les informations</button>
+      </div>
     </div>
   </div>
   `
