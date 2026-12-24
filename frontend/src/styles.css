@@ -657,7 +657,10 @@ tbody tr:last-child td{border-bottom:0}
 .footer-contact .ic{display:inline-flex;align-items:flex-start;color:#6ee0cc;flex-shrink:0;margin-top:2px}
 /* mobile CTA buttons on one line */
 @media(max-width:700px){
-  .cta-band .row,.about-actions{flex-wrap:nowrap;gap:8px;width:100%}
-  .cta-band .row .btn,.about-actions .btn{flex:1;min-width:0;padding:11px 10px;font-size:.82rem;gap:6px;justify-content:center;white-space:nowrap}
-  .cta-band .btn-whatsapp svg,.about-actions .btn-whatsapp svg{width:16px;height:16px}
+  .cta-band .row,.about-actions,.faq-actions{flex-wrap:nowrap;gap:8px;width:100%}
+  .cta-band .row .btn,.about-actions .btn,.faq-actions .btn{flex:1;min-width:0;padding:11px 10px;font-size:.82rem;gap:6px;justify-content:center;white-space:nowrap}
+  .cta-band .btn-whatsapp svg,.about-actions .btn-whatsapp svg,.faq-actions .btn-whatsapp svg{width:16px;height:16px}
 }
+/* contact action buttons match card width */
+.contact-actions{width:100%}
+.contact-actions .btn{flex:1 1 220px;justify-content:center}
