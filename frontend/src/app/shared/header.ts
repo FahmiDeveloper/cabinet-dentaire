@@ -1,4 +1,4 @@
-﻿import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { ApiService } from '../core/api.service';
@@ -13,8 +13,12 @@ import { telLink } from '../core/utils';
   <div class="notice-bar" *ngIf="cab()?.annonceActive && cab()?.annonceTexte">
     <div class="container"><span>&#8505;&#65039;</span><span>{{ cab()?.annonceTexte }}</span></div>
   </div>
-  <header class="site-header">
+  <header class="site-header" [class.menu-open]="open()">
     <div class="container header-inner">
+      <button class="nav-toggle" (click)="open.set(!open())" aria-label="Menu" [attr.aria-expanded]="open()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+
       <a class="brand" routerLink="/" (click)="open.set(false)">
         <div class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none"><path d="M12 3C8 3 5 5.5 5 9.5c0 3.2 1.2 5 2.2 7.3.8 1.9 1.1 4.7 2.5 4.7 1.2 0 1.4-2.8 2.4-4.4 1-1.6 1.4-1.6 1.8 0 1 1.6 1.2 4.4 2.4 4.4 1.4 0 1.7-2.8 2.5-4.7 1-2.3 2.2-4.1 2.2-7.3C19 5.5 16 3 12 3Z" fill="currentColor" opacity=".95"/></svg>
@@ -25,20 +29,27 @@ import { telLink } from '../core/utils';
         </div>
       </a>
 
-      <button class="nav-toggle" (click)="open.set(!open())" aria-label="Menu" [attr.aria-expanded]="open()">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      </button>
-
       <nav class="main-nav" [class.open]="open()">
+        <a class="admin-brand site-drawer-brand" routerLink="/" (click)="open.set(false)">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3C8 3 5 5.5 5 9.5c0 3.2 1.2 5 2.2 7.3.8 1.9 1.1 4.7 2.5 4.7 1.2 0 1.4-2.8 2.4-4.4 1-1.6 1.4-1.6 1.8 0 1 1.6 1.2 4.4 2.4 4.4 1.4 0 1.7-2.8 2.5-4.7 1-2.3 2.2-4.1 2.2-7.3C19 5.5 16 3 12 3Z" fill="currentColor"/></svg>
+          </div>
+          <div><div class="name">Cabinet<span>Dentaire</span></div><div class="sub">Soins &amp; sourire</div></div>
+        </a>
         <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" (click)="open.set(false)">Accueil</a>
         <a routerLink="/soins" routerLinkActive="active" (click)="open.set(false)">Nos soins</a>
         <a routerLink="/cabinet" routerLinkActive="active" (click)="open.set(false)">Le cabinet</a>
         <a routerLink="/faq" routerLinkActive="active" (click)="open.set(false)">Conseils</a>
         <a routerLink="/contact" routerLinkActive="active" (click)="open.set(false)">Contact</a>
-        <a class="nav-mobile-account" [routerLink]="accountLink()" (click)="open.set(false)">
-          <span aria-hidden="true">&#128100;</span> {{ accountLabel() }}
-        </a>
-        <a class="nav-mobile-cta btn btn-primary btn-sm" routerLink="/rendez-vous" (click)="open.set(false)">Prendre rendez-vous</a>
+        <div class="site-drawer-bottom">
+          <a class="nav-mobile-account" [routerLink]="accountLink()" (click)="open.set(false)">
+            <span class="account-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c0-4 3-6 7-6s7 2 7 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            <span>{{ accountLabel() }}</span>
+          </a>
+          <a class="nav-mobile-cta btn btn-primary btn-sm" routerLink="/rendez-vous" (click)="open.set(false)">Prendre rendez-vous</a>
+        </div>
       </nav>
 
       <div class="header-actions">
@@ -54,6 +65,7 @@ import { telLink } from '../core/utils';
         <a class="btn btn-primary btn-sm header-cta" routerLink="/rendez-vous">Prendre rendez-vous</a>
       </div>
     </div>
+    <div class="site-overlay" [class.show]="open()" (click)="open.set(false)"></div>
   </header>
   `
 })

@@ -1,4 +1,4 @@
-﻿/* ============ Cabinet Dentaire - Talento-inspired clean SaaS style (teal palette kept) ============ */
+/* ============ Cabinet Dentaire - Talento-inspired clean SaaS style (teal palette kept) ============ */
 :root{
   --ink:#14323a; --ink-soft:#4f676f; --muted:#6f858c;
   --bg:#ffffff; --bg-warm:#f8fbfb; --white:#ffffff;
@@ -71,17 +71,29 @@ h3{font-size:1.1rem;font-weight:700}
 .account-link:hover{color:var(--ink);background:#f5f9f9}
 .account-icon{width:34px;height:34px;border-radius:8px;background:#f3f8f8;color:var(--teal-dark);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid var(--line)}
 .account-text{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nav-mobile-account,.nav-mobile-cta{display:none}
+.main-nav > .site-drawer-brand,.main-nav > .site-drawer-bottom,.site-drawer-bottom > .nav-mobile-account,.site-drawer-bottom > .nav-mobile-cta,.site-overlay{display:none}
 .nav-toggle{display:none;background:#fff;border:1px solid var(--line);width:42px;height:42px;border-radius:10px;cursor:pointer;color:var(--ink);align-items:center;justify-content:center;flex-shrink:0}
 @media(max-width:1180px){.account-text{display:none}.phone-btn{display:none}}
 @media(max-width:1080px){
+  .site-header{backdrop-filter:none}
+  .header-inner{gap:12px}
+  .nav-toggle + .brand{margin-left:-6px}
   .nav-toggle{display:inline-flex}
-  .main-nav{display:none;position:absolute;top:calc(100% + 1px);left:0;right:0;background:#fff;border-bottom:1px solid var(--line);padding:16px 20px;flex-direction:column;align-items:stretch;box-shadow:0 10px 24px rgba(20,50,58,.06);gap:4px;max-height:calc(100vh - 90px);overflow:auto}
-  .main-nav.open{display:flex}
-  .main-nav a{white-space:normal}
+  .main-nav{display:flex;position:fixed;top:0;left:0;bottom:0;width:min(300px,86vw);background:#123038;color:#d6e8e8;padding:18px 16px;flex-direction:column;align-items:stretch;gap:4px;box-shadow:0 16px 40px rgba(0,0,0,.18);transform:translateX(-105%);transition:transform .25s ease;overflow-y:auto;z-index:140}
+  .main-nav.open{transform:translateX(0)}
+  .main-nav > .site-drawer-brand{display:flex}
+  .main-nav > a:not(.site-drawer-brand){padding:11px 12px;border-radius:8px;color:#a9c6c8;font-weight:500;font-size:.9rem;display:flex;align-items:center;gap:12px;white-space:normal;transition:var(--transition)}
+  .main-nav > a:not(.site-drawer-brand):hover{background:rgba(255,255,255,.06);color:#fff}
+  .main-nav > a:not(.site-drawer-brand).active{background:rgba(26,167,161,.18);color:#dffaf6;box-shadow:inset 0 0 0 1px rgba(110,224,204,.18)}
+  .main-nav > .site-drawer-bottom{margin-top:auto;padding-top:18px;border-top:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:stretch;gap:10px}
+  .site-drawer-bottom > .nav-mobile-account{display:inline-flex;align-items:center;gap:10px;color:#fff;font-weight:600;font-size:.9rem;padding:10px 8px;border-radius:8px}
+  .nav-mobile-account:hover{background:rgba(255,255,255,.06)}
+  .site-drawer-bottom > .nav-mobile-account .account-icon{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.12)}
+  .site-drawer-bottom > .nav-mobile-cta.btn.btn-primary{display:inline-flex;justify-content:center;color:#fff;background:var(--teal);border-color:transparent;width:100%}
+  .site-drawer-bottom > .nav-mobile-cta.btn.btn-primary:hover{background:var(--teal-dark);color:#fff}
+  .site-overlay{display:block;position:fixed;inset:0;background:rgba(20,50,58,.28);opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:130}
+  .site-overlay.show{opacity:1;pointer-events:auto}
   .header-actions .phone-btn,.header-actions .account-link{display:none}
-  .nav-mobile-account{display:inline-flex;align-items:center;gap:10px;margin-top:6px;color:var(--teal-dark);background:#f5f9f9;border:1px solid var(--line)}
-  .nav-mobile-cta{display:inline-flex;margin-top:6px;justify-content:center}
 }
 @media(max-width:640px){
   .header-inner{min-height:68px;gap:10px}
@@ -627,4 +639,25 @@ tbody tr:last-child td{border-bottom:0}
 @media(max-width:700px){
   .cabinet-annonce-row{justify-content:flex-end}
   .cabinet-save-row .btn{justify-content:center;text-align:center}
+}
+/* WhatsApp button (CTA band) */
+.btn-whatsapp{background:#25D366;color:#fff;border-color:#25D366}
+.btn-whatsapp:hover{background:#20bd5a;border-color:#20bd5a;color:#fff}
+.btn-whatsapp svg{width:18px;height:18px;fill:#fff;flex-shrink:0}
+/* mobile: tighter space between toggle button and logo icon */
+@media(max-width:1080px){
+  .header-inner{gap:8px}
+  .nav-toggle + .brand{margin-left:-6px}
+}
+@media(max-width:640px){
+  .header-inner{gap:6px}
+  .nav-toggle + .brand{margin-left:-4px}
+}
+/* footer contact icons */
+.footer-contact .ic{display:inline-flex;align-items:flex-start;color:#6ee0cc;flex-shrink:0;margin-top:2px}
+/* mobile CTA buttons on one line */
+@media(max-width:700px){
+  .cta-band .row,.about-actions{flex-wrap:nowrap;gap:8px;width:100%}
+  .cta-band .row .btn,.about-actions .btn{flex:1;min-width:0;padding:11px 10px;font-size:.82rem;gap:6px;justify-content:center;white-space:nowrap}
+  .cta-band .btn-whatsapp svg,.about-actions .btn-whatsapp svg{width:16px;height:16px}
 }
